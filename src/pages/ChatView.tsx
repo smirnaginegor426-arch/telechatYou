@@ -190,7 +190,7 @@ export default function ChatView() {
   const peer = info.data?.peer;
   const isChannel = chat?.type === "channel";
   const isGroup = chat?.type === "group" || isChannel;
-  const canPost = !isChannel || info.data?.me.role === "owner" || info.data?.me.role === "admin";
+  const canPost = !!chat && (!isChannel || info.data?.me.role === "owner" || info.data?.me.role === "admin");
   const title = isGroup ? chat?.title ?? (isChannel ? "Канал" : "Группа") : peer?.displayName ?? "…";
   const peerMember = info.data?.members.find((m) => m.userId !== myId);
   const peerLastReadId = !isGroup ? peerMember?.lastReadMessageId ?? 0 : 0;
