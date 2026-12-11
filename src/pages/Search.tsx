@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { motion } from "framer-motion";
-import { ArrowLeft, FileText, Mic, Search as SearchIcon, X } from "lucide-react";
+import { FileText, Mic, Search as SearchIcon, X, Megaphone } from "lucide-react";
 import { trpc } from "@/providers/trpc";
 import { Avatar } from "@/components/Avatar";
 import { EmptyState } from "@/components/EmptyState";
@@ -25,6 +25,13 @@ export default function Search() {
     { query },
     { enabled: query.length >= 2, staleTime: 10_000 },
   );
+  const channelSearch = trpc.chats.searchPublicChannels.useQuery(
+    { query },
+    { enabled: query.length >= 2, staleTime: 10_000 },
+  );
+  const joinChannel = trpc.chats.joinChannel.useMutation({
+    onSuccess: (result) => navigate(`/chat/${result.chatId}`),
+  });
   const chatList = trpc.chats.list.useQuery(undefined, { staleTime: 15_000 });
   const createDirect = trpc.chats.createDirect.useMutation({
     onSuccess: (r) => navigate(`/chat/${r.chatId}`, { replace: true }),
@@ -44,30 +51,29 @@ export default function Search() {
   }, [chatList.data, query]);
 
   const hasResults =
-    matchedChats.length > 0 || (users.data?.length ?? 0) > 0 || (msgSearch.data?.length ?? 0) > 0;
+    matchedChats.length > 0 ||
+    (channelSearch.data?.length ?? 0) > 0 ||
+    (users.data?.length ?? 0) > 0 ||
+    (msgSearch.data?.length ?? 0) > 0;
 
   return (
     <div className="relative h-full flex flex-col">
-      <header className="relative z-10 flex items-center gap-2.5 px-4 pt-4 safe-top pb-3 border-b tcy-line">
-        <button
-          onClick={() => navigate(-1)}
-          className="tcy-press w-10 h-10 rounded-full flex items-center justify-center tcy-dim shrink-0"
-        >
-          <ArrowLeft size={19} />
-        </button>
-        <div className="relative flex-1">
+      <header className="relative z-10 px-5 pt-5 safe-top pb-4 border-b tcy-line">
+        <h1 className="mb-3 text-[22px] font-extrabold tcy-text">Поиск</h1>
+        <div className="relative">
           <SearchIcon size={16} className="absolute left-4 top-1/2 -translate-y-1/2 tcy-faint" />
           <input
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Чаты, люди, сообщения…"
+            placeholder="Чаты, группы, каналы, люди…"
             className="w-full h-11 pl-11 pr-10 rounded-[18px] tcy-card border tcy-line text-[14px] font-medium tcy-text placeholder:text-[color:var(--tcy-faint)] outline-none focus:border-[color:var(--tcy-accent)] transition-colors"
           />
           {q && (
             <button
               onClick={() => setQ("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 tcy-faint tcy-press"
+              aria-label="Очистить поиск"
             >
               <X size={16} />
             </button>
@@ -80,7 +86,7 @@ export default function Search() {
           <EmptyState
             icon={<SearchIcon size={30} />}
             title="Глобальный поиск"
-            hint="Введите минимум 2 символа — найдём чаты, людей по @username и сообщения."
+            hint="Введите минимум 2 символа — найдём чаты, группы, каналы и пользователей."
           />
         ) : !hasResults && !users.isLoading && !msgSearch.isLoading ? (
           <EmptyState
@@ -90,6 +96,34 @@ export default function Search() {
           />
         ) : (
           <div className="pt-2">
+            {(channelSearch.data?.length ?? 0) > 0 && (
+              <Section title="Каналы">
+                {channelSearch.data!.map((item, i) => (
+                  <Row
+                    key={item.chat.id}
+                    index={i}
+                    onClick={() => {
+                      if (item.isMember) navigate(`/chat/${item.chat.id}`);
+                      else joinChannel.mutate({ chatId: item.chat.id });
+                    }}
+                  >
+                    <Avatar name={item.chat.title ?? "Канал"} avatarKey={item.chat.avatarKey} size={44} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate font-bold text-[14.5px] tcy-text">{item.chat.title}</span>
+                        <Megaphone size={13} className="shrink-0 tcy-faint" />
+                      </div>
+                      <div className="truncate text-[12px] tcy-faint">
+                        {item.chat.username ? `@${item.chat.username} · ` : ""}{item.membersCount} подписчиков
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-[12px] font-bold tcy-accent">
+                      {item.isMember ? "Открыть" : joinChannel.isPending ? "…" : "Подписаться"}
+                    </span>
+                  </Row>
+                ))}
+              </Section>
+            )}
             {matchedChats.length > 0 && (
               <Section title="Чаты">
                 {matchedChats.map((c, i) => {
