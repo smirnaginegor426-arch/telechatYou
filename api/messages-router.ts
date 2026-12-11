@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { createRouter, authedQuery } from "./middleware";
 import { getDb } from "./queries/connection";
-import { chatMembers, messages, reactions } from "@db/schema";
+import { chatMembers, chats, messages, reactions } from "@db/schema";
 import { getMembership, getProfilesByIds, searchMessages, touchChat } from "./queries/telechat";
 
 const PAGE = 40;
@@ -98,6 +98,15 @@ export const messagesRouter = createRouter({
     .mutation(async ({ ctx, input }) => {
       const me = await getMembership(input.chatId, ctx.user.id);
       if (!me) throw new TRPCError({ code: "FORBIDDEN" });
+      const chat = await getDb().query.chats.findFirst({
+        where: eq(chats.id, input.chatId),
+      });
+      if (!chat) throw new TRPCError({ code: "NOT_FOUND" });
+      if (chat.type === "channel" && me.role !== "owner" && me.role !== "admin")
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "Публиковать сообщения могут только администраторы канала",
+        });
       if (input.kind === "text" && !input.body?.trim())
         throw new TRPCError({ code: "BAD_REQUEST", message: "Пустое сообщение" });
       const [{ id }] = await getDb()
