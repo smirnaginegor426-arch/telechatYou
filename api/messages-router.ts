@@ -179,6 +179,15 @@ export const messagesRouter = createRouter({
     .mutation(async ({ ctx, input }) => {
       const target = await getMembership(input.targetChatId, ctx.user.id);
       if (!target) throw new TRPCError({ code: "FORBIDDEN" });
+      const targetChat = await getDb().query.chats.findFirst({
+        where: eq(chats.id, input.targetChatId),
+      });
+      if (!targetChat) throw new TRPCError({ code: "NOT_FOUND" });
+      if (targetChat.type === "channel" && target.role !== "owner" && target.role !== "admin")
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "Пересылать сообщения в канал могут только администраторы",
+        });
       const source = await getDb()
         .select()
         .from(messages)
