@@ -176,6 +176,9 @@ export default function ChatInfo() {
               ? `${data.members.length} участников`
               : `@${peer?.username} · ${isOnline(peer?.lastSeenAt) ? "в сети" : "не в сети"}`}
         </p>
+        {isChannel && chat?.username && (
+          <p className="mt-1 text-[12px] font-semibold tcy-accent">@{chat.username}</p>
+        )}
         {isChannel && chat?.description && (
           <p className="mt-2.5 max-w-[300px] text-center text-[13px] leading-relaxed tcy-dim">{chat.description}</p>
         )}
