@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { motion } from "framer-motion";
-import { Archive, MessageCirclePlus, MessagesSquare, Search } from "lucide-react";
+import { Archive, Plus, MessagesSquare } from "lucide-react";
 import { trpc } from "@/providers/trpc";
 import { ChatItem } from "@/components/ChatItem";
 import { Logo, Wordmark } from "@/components/Logo";
@@ -59,38 +59,22 @@ export default function Chats() {
 
   return (
     <div className="relative h-full flex flex-col">
-      {/* header */}
-      <header className="relative z-10 px-5 pt-5 safe-top pb-3">
+      {/* Pinterest-style compact header */}
+      <header className="relative z-10 px-5 pt-5 safe-top pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Logo size={34} />
             <Wordmark />
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => navigate("/search")}
-              className="tcy-press w-10 h-10 rounded-full tcy-card border tcy-line flex items-center justify-center tcy-dim"
-              aria-label="Поиск"
-            >
-              <Search size={18} />
-            </button>
-            <button
-              onClick={() => navigate("/new")}
-              className="tcy-press w-10 h-10 rounded-full tcy-gradient-accent tcy-shadow-accent flex items-center justify-center"
-              style={{ color: "var(--tcy-on-accent)" }}
-              aria-label="Новый чат"
-            >
-              <MessageCirclePlus size={19} />
-            </button>
-          </div>
+          <button
+            onClick={() => navigate("/new")}
+            className="tcy-press flex h-11 w-11 items-center justify-center rounded-full tcy-gradient-accent tcy-shadow-accent"
+            style={{ color: "var(--tcy-on-accent)" }}
+            aria-label="Создать чат, группу или канал"
+          >
+            <Plus size={23} strokeWidth={2.2} />
+          </button>
         </div>
-        <button
-          onClick={() => navigate("/search")}
-          className="mt-4 w-full h-11 rounded-[18px] tcy-card border tcy-line flex items-center gap-3 px-4 text-left tcy-press"
-        >
-          <Search size={16} className="tcy-faint" />
-          <span className="text-[13.5px] tcy-faint font-medium">Поиск чатов, людей, сообщений…</span>
-        </button>
       </header>
 
       {/* archived entry */}
@@ -137,11 +121,11 @@ export default function Chats() {
             hint={
               showArchived
                 ? "Здесь появятся заархивированные диалоги."
-                : "Найдите друга по username и начните общение — это займёт пару секунд."
+                : "Найдите человека, группу или канал через поиск и начните общение."
             }
             action={
               !showArchived ? (
-                <TcButton onClick={() => navigate("/contacts")}>Найти людей</TcButton>
+                <TcButton onClick={() => navigate("/search")}>Найти людей</TcButton>
               ) : undefined
             }
           />
