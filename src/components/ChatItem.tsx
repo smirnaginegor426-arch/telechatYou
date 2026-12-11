@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Pin, VolumeX, Check, CheckCheck, Image as ImageIcon, FileText, Mic } from "lucide-react";
+import { Pin, VolumeX, Check, CheckCheck, Image as ImageIcon, FileText, Mic, Megaphone } from "lucide-react";
 import { Avatar } from "./Avatar";
 import { SwipeableRow } from "./SwipeableRow";
 import { formatChatTime } from "@/lib/format";
@@ -57,8 +57,9 @@ export function ChatItem({
   index: number;
 }) {
   const isDirect = item.chat.type === "direct";
-  const title = isDirect ? item.peer?.displayName ?? "Пользователь" : item.chat.title ?? "Группа";
-  const subtitle = isDirect ? `@${item.peer?.username ?? ""}` : `${item.membersCount} участн.`;
+  const isChannel = item.chat.type === "channel";
+  const title = isDirect ? item.peer?.displayName ?? "Пользователь" : item.chat.title ?? (isChannel ? "Канал" : "Группа");
+  const subtitle = isDirect ? `@${item.peer?.username ?? ""}` : isChannel ? `${item.membersCount} подписчиков` : `${item.membersCount} участников`;
   const own =
     item.lastMessage && item.peer && item.lastMessage.senderId !== item.peer.userId;
 
@@ -109,6 +110,7 @@ export function ChatItem({
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-bold text-[15.5px] tcy-text truncate flex items-center gap-1.5">
               {title}
+              {isChannel && <Megaphone size={13} className="shrink-0 tcy-faint" />}
               {item.membership.pinned && (
                 <Pin size={12} style={{ color: "var(--tcy-faint)" }} className="shrink-0 rotate-45" />
               )}
