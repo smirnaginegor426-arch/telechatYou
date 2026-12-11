@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
+import { useNavigate } from "react-router";
 import { motion } from "framer-motion";
-import { AtSign, Camera, Check, LogOut, Pencil, Quote } from "lucide-react";
+import { AtSign, Camera, Check, LogOut, Pencil, Quote, Settings as SettingsIcon } from "lucide-react";
 import { trpc } from "@/providers/trpc";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar } from "@/components/Avatar";
@@ -10,6 +11,7 @@ import { TcInput, TcTextarea } from "@/components/TcInput";
 import { fileToBase64 } from "@/lib/format";
 
 export default function Profile() {
+  const navigate = useNavigate();
   const { logout } = useAuth();
   const utils = trpc.useUtils();
   const me = trpc.profile.me.useQuery();
@@ -81,8 +83,19 @@ export default function Profile() {
           if (f) void changeAvatar(f);
         }}
       />
+      <header className="relative z-10 flex items-center justify-between px-5 pt-5 safe-top pb-2">
+        <h1 className="text-[22px] font-extrabold tcy-text">Профиль</h1>
+        <button
+          onClick={() => navigate("/settings")}
+          className="tcy-press flex h-10 w-10 items-center justify-center rounded-full tcy-card border tcy-line tcy-dim"
+          aria-label="Настройки"
+        >
+          <SettingsIcon size={19} />
+        </button>
+      </header>
+
       {/* hero */}
-      <div className="relative pt-16 safe-top pb-8 flex flex-col items-center">
+      <div className="relative pt-5 pb-8 flex flex-col items-center">
         <div
           className="absolute inset-x-0 top-0 h-56 pointer-events-none"
           style={{
@@ -159,7 +172,7 @@ export default function Profile() {
           <span className="text-[14.5px] font-semibold tcy-danger">Выйти из аккаунта</span>
         </button>
         <p className="text-center text-[11px] tcy-faint pt-1">
-          TeleChatYou · ID {profile.userId}
+          TeleChat · ID {profile.userId}
         </p>
       </div>
 
