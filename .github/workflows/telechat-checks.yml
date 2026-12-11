@@ -1,0 +1,33 @@
+name: TeleChat checks
+
+on:
+  push:
+    branches: [telechat-pinterest-layout]
+  pull_request:
+    branches: [update-telechatyou-recovery]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: TypeScript and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build web app and API
+        run: npm run build
