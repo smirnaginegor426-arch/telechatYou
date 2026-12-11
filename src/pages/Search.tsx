@@ -9,6 +9,7 @@ import { formatChatTime, isOnline } from "@/lib/format";
 
 export default function Search() {
   const navigate = useNavigate();
+  const utils = trpc.useUtils();
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const query = q.trim();
@@ -30,7 +31,10 @@ export default function Search() {
     { enabled: query.length >= 2, staleTime: 10_000 },
   );
   const joinChannel = trpc.chats.joinChannel.useMutation({
-    onSuccess: (result) => navigate(`/chat/${result.chatId}`),
+    onSuccess: async (result) => {
+      await utils.chats.list.invalidate();
+      navigate(`/chat/${result.chatId}`);
+    },
   });
   const chatList = trpc.chats.list.useQuery(undefined, { staleTime: 15_000 });
   const createDirect = trpc.chats.createDirect.useMutation({
@@ -38,7 +42,7 @@ export default function Search() {
   });
 
   const matchedChats = useMemo(() => {
-    const all = chatList.data ?? [];
+    const all = (chatList.data ?? []).filter((c) => c.chat.type !== "channel");
     if (query.length < 1) return [];
     const lower = query.toLowerCase();
     return all.filter((c) => {
@@ -88,7 +92,7 @@ export default function Search() {
             title="Глобальный поиск"
             hint="Введите минимум 2 символа — найдём чаты, группы, каналы и пользователей."
           />
-        ) : !hasResults && !users.isLoading && !msgSearch.isLoading ? (
+        ) : !hasResults && !users.isLoading && !msgSearch.isLoading && !channelSearch.isLoading ? (
           <EmptyState
             icon={<SearchIcon size={30} />}
             title="Ничего не найдено"
