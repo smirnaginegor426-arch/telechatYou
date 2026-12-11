@@ -60,15 +60,18 @@ export type Profile = typeof profiles.$inferSelect;
 /** Chats: direct (1:1) or group */
 export const chats = mysqlTable("chats", {
   id: serial("id").primaryKey(),
-  type: mysqlEnum("type", ["direct", "group"]).notNull(),
+  type: mysqlEnum("type", ["direct", "group", "channel"]).notNull(),
   title: varchar("title", { length: 96 }),
+  username: varchar("username", { length: 32 }),
+  description: varchar("description", { length: 280 }).default("").notNull(),
+  isPublic: boolean("isPublic").default(true).notNull(),
   avatarKey: varchar("avatarKey", { length: 255 }),
   /** deterministic key for direct chats: "min:max" of user ids */
   directKey: varchar("directKey", { length: 64 }).unique(),
   createdById: userId(),
   lastMessageAt: timestamp("lastMessageAt").defaultNow().notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-});
+}, (t) => ({ usernameIdx: uniqueIndex("chats_username_unique").on(t.username) }));
 
 export type Chat = typeof chats.$inferSelect;
 
