@@ -247,27 +247,27 @@ export default function Settings() {
       <SettingsGroup title="О приложении">
         <SettingsRow
           icon={<Info size={17} />}
-          title="О TeleChatYou"
+          title="О TeleChat"
           subtitle="Версия 1.0.0"
           onClick={() => setAboutOpen(true)}
         />
       </SettingsGroup>
 
       <p className="text-center text-[11px] tcy-faint pt-2">
-        TeleChatYou · сделано с любовью к общению
+        TeleChat · Мессенджер для общения и сообществ
       </p>
 
       <PasswordSheet open={passwordOpen} onClose={() => setPasswordOpen(false)} />
 
       {/* about */}
-      <BottomSheet open={aboutOpen} onClose={() => setAboutOpen(false)} title="О TeleChatYou">
+      <BottomSheet open={aboutOpen} onClose={() => setAboutOpen(false)} title="О TeleChat">
         <div className="px-6 text-center space-y-3 pb-4">
           <div className="flex justify-center">
             <span className="w-16 h-16 rounded-[22px] tcy-gradient-accent flex items-center justify-center text-[26px] font-black" style={{ color: "var(--tcy-on-accent)" }}>
               T
             </span>
           </div>
-          <p className="text-[14px] font-bold tcy-text">TeleChatYou 1.0.0</p>
+          <p className="text-[14px] font-bold tcy-text">TeleChat 1.0.0</p>
           <p className="text-[13px] tcy-dim leading-relaxed">
             Современный мессенджер с голосовыми сообщениями, группами, темами и живыми
             анимациями. Самостоятельный продукт — спроектирован и собран с нуля.
