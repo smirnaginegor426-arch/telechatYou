@@ -220,7 +220,7 @@ export default function ChatInfo() {
         <div className="mt-6">
           <div className="px-5 pb-2 flex items-center justify-between">
             <h4 className="text-[12px] font-bold uppercase tracking-[0.08em] tcy-faint">
-              Участники
+              {isChannel ? "Подписчики" : "Участники"}
             </h4>
             {canEdit && (
               <button
@@ -303,7 +303,7 @@ export default function ChatInfo() {
         <button
           onClick={() => {
             if (isGroup) {
-              if (confirm("Покинуть группу или отписаться от канала?")) remove.mutate({ chatId, leave: true });
+              if (confirm(isChannel ? "Отписаться от канала?" : "Покинуть группу?")) remove.mutate({ chatId, leave: true });
             } else if (confirm("Удалить чат из списка?")) {
               remove.mutate({ chatId, leave: false });
             }
@@ -318,7 +318,7 @@ export default function ChatInfo() {
       </div>
 
       {/* add members */}
-      <BottomSheet open={addOpen} onClose={() => setAddOpen(false)} title="Добавить участников">
+      <BottomSheet open={addOpen} onClose={() => setAddOpen(false)} title={isChannel ? "Добавить подписчиков" : "Добавить участников"}>
         <div className="px-2">
           {addable.length === 0 && (
             <p className="text-center tcy-dim text-[13.5px] py-6">Больше некого добавить</p>
