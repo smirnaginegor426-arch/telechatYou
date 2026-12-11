@@ -106,10 +106,7 @@ export default function Search() {
                   <Row
                     key={item.chat.id}
                     index={i}
-                    onClick={() => {
-                      if (item.isMember) navigate(`/chat/${item.chat.id}`);
-                      else joinChannel.mutate({ chatId: item.chat.id });
-                    }}
+                    onClick={() => joinChannel.mutate({ chatId: item.chat.id })}
                   >
                     <Avatar name={item.chat.title ?? "Канал"} avatarKey={item.chat.avatarKey} size={44} />
                     <div className="min-w-0 flex-1">
