@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router";
 import {
+  ArrowLeft,
   Bell,
   Check,
   Database,
@@ -30,6 +32,7 @@ import { ACCENTS } from "@/lib/accents";
 import { formatFileSize } from "@/lib/format";
 
 export default function Settings() {
+  const navigate = useNavigate();
   const { theme, accent, setTheme, setAccent } = useTheme();
   const utils = trpc.useUtils();
   const me = trpc.profile.me.useQuery();
@@ -63,8 +66,15 @@ export default function Settings() {
 
   return (
     <div className="relative h-full overflow-y-auto no-scrollbar pb-32">
-      <header className="relative z-10 px-5 pt-5 safe-top pb-4">
-        <h1 className="text-[24px] font-extrabold tcy-text">Настройки</h1>
+      <header className="relative z-10 flex items-center gap-3 px-5 pt-5 safe-top pb-4">
+        <button
+          onClick={() => navigate("/profile")}
+          className="tcy-press flex h-10 w-10 items-center justify-center rounded-full tcy-card border tcy-line tcy-dim"
+          aria-label="Назад в профиль"
+        >
+          <ArrowLeft size={19} />
+        </button>
+        <h1 className="text-[22px] font-extrabold tcy-text">Настройки</h1>
       </header>
 
       {/* account card */}
