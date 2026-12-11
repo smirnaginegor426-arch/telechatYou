@@ -81,7 +81,7 @@ export default function Search() {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto no-scrollbar pb-10 relative z-10">
+      <div className="flex-1 overflow-y-auto no-scrollbar pb-28 relative z-10">
         {query.length < 2 ? (
           <EmptyState
             icon={<SearchIcon size={30} />}
