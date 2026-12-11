@@ -57,7 +57,7 @@ export const profiles = mysqlTable(
 
 export type Profile = typeof profiles.$inferSelect;
 
-/** Chats: direct (1:1) or group */
+/** Direct chats, groups and broadcast channels */
 export const chats = mysqlTable("chats", {
   id: serial("id").primaryKey(),
   type: mysqlEnum("type", ["direct", "group", "channel"]).notNull(),
