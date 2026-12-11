@@ -1,8 +1,6 @@
 name: TeleChat checks
 
 on:
-  push:
-    branches: [telechat-pinterest-layout]
   pull_request:
     branches: [update-telechatyou-recovery]
 
