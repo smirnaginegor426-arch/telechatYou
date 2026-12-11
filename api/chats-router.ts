@@ -274,6 +274,8 @@ export const chatsRouter = createRouter({
       });
       if (!chat || (chat.type !== "group" && chat.type !== "channel"))
         throw new TRPCError({ code: "BAD_REQUEST", message: "Не группа или канал" });
+      if (chat.type === "channel" && me.role !== "owner" && me.role !== "admin")
+        throw new TRPCError({ code: "FORBIDDEN", message: "Добавлять подписчиков может только администратор канала" });
       const existing = await getChatMembers(input.chatId);
       const existingIds = new Set(existing.map((m) => m.userId));
       const fresh = input.memberIds.filter((u) => !existingIds.has(u));
