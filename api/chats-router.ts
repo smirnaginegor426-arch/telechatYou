@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, ne, like, or } from "drizzle-orm";
 import { createRouter, authedQuery } from "./middleware";
 import { getDb } from "./queries/connection";
 import { chatMembers, chats, messages, profiles } from "@db/schema";
@@ -57,6 +57,63 @@ export const chatsRouter = createRouter({
     });
     return items;
   }),
+
+  searchPublicChannels: authedQuery
+    .input(z.object({ query: z.string().min(2).max(64) }))
+    .query(async ({ ctx, input }) => {
+      const term = `%${input.query.trim().replace(/[%_]/g, "")}%`;
+      const rows = await getDb()
+        .select()
+        .from(chats)
+        .where(
+          and(
+            eq(chats.type, "channel"),
+            eq(chats.isPublic, true),
+            or(
+              like(chats.title, term),
+              like(chats.username, term),
+              like(chats.description, term),
+            ),
+          ),
+        )
+        .limit(30);
+      const result = await Promise.all(
+        rows.map(async (chat) => {
+          const members = await getChatMembers(chat.id);
+          const membership = await getMembership(chat.id, ctx.user.id);
+          return {
+            chat,
+            membersCount: members.length,
+            isMember: !!membership,
+          };
+        }),
+      );
+      return result;
+    }),
+
+  joinChannel: authedQuery
+    .input(z.object({ chatId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const channel = await getDb().query.chats.findFirst({
+        where: and(eq(chats.id, input.chatId), eq(chats.type, "channel")),
+      });
+      if (!channel || !channel.isPublic)
+        throw new TRPCError({ code: "NOT_FOUND", message: "Открытый канал не найден" });
+      const existing = await getMembership(channel.id, ctx.user.id);
+      if (existing) {
+        await getDb()
+          .update(chatMembers)
+          .set({ cleared: false, archived: false })
+          .where(and(eq(chatMembers.chatId, channel.id), eq(chatMembers.userId, ctx.user.id)));
+        return { chatId: channel.id };
+      }
+      await getDb().insert(chatMembers).values({
+        chatId: channel.id,
+        userId: ctx.user.id,
+        role: "member",
+      });
+      return { chatId: channel.id };
+    }),
 
   createDirect: authedQuery
     .input(z.object({ userId: z.number() }))
@@ -122,6 +179,53 @@ export const chatsRouter = createRouter({
       return { chatId: id };
     }),
 
+  createChannel: authedQuery
+    .input(
+      z.object({
+        title: z.string().min(1).max(96),
+        username: z.string().regex(/^[a-zA-Z0-9_]{3,32}$/).optional(),
+        description: z.string().max(280).default(""),
+        isPublic: z.boolean().default(true),
+        avatarKey: z.string().max(255).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const username = input.username?.trim().toLowerCase();
+      if (input.isPublic && !username)
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Для открытого канала нужен username" });
+      if (username) {
+        const exists = await getDb().query.chats.findFirst({
+          where: eq(chats.username, username),
+        });
+        if (exists)
+          throw new TRPCError({ code: "CONFLICT", message: "Этот username уже занят" });
+      }
+      const [{ id }] = await getDb()
+        .insert(chats)
+        .values({
+          type: "channel",
+          title: input.title.trim(),
+          username: input.isPublic ? username ?? null : null,
+          description: input.description.trim(),
+          isPublic: input.isPublic,
+          avatarKey: input.avatarKey,
+          createdById: ctx.user.id,
+        })
+        .$returningId();
+      await getDb().insert(chatMembers).values({
+        chatId: id,
+        userId: ctx.user.id,
+        role: "owner",
+      });
+      await getDb().insert(messages).values({
+        chatId: id,
+        senderId: ctx.user.id,
+        kind: "system",
+        body: `Канал «${input.title.trim()}» создан`,
+      });
+      return { chatId: id };
+    }),
+
   info: authedQuery
     .input(z.object({ chatId: z.number() }))
     .query(async ({ ctx, input }) => {
@@ -168,8 +272,8 @@ export const chatsRouter = createRouter({
       const chat = await getDb().query.chats.findFirst({
         where: eq(chats.id, input.chatId),
       });
-      if (!chat || chat.type !== "group")
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Не группа" });
+      if (!chat || (chat.type !== "group" && chat.type !== "channel"))
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Не группа или канал" });
       const existing = await getChatMembers(input.chatId);
       const existingIds = new Set(existing.map((m) => m.userId));
       const fresh = input.memberIds.filter((u) => !existingIds.has(u));
