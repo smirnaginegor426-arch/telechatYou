@@ -179,6 +179,25 @@
 
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+
+  .tcy-pinterest-nav-bg {
+    position: absolute;
+    inset: auto 0 0;
+    height: 118px;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tcy-bg) 0%, transparent) 0%,
+      color-mix(in srgb, var(--tcy-bg) 74%, transparent) 48%,
+      var(--tcy-bg) 100%
+    );
+  }
+
+  .tcy-channel-choice-active {
+    border-color: var(--tcy-accent);
+    background: color-mix(in srgb, var(--tcy-accent) 13%, var(--tcy-card));
+    color: var(--tcy-accent);
+  }
 }
 
 /* ---- ambient aurora background ---- */

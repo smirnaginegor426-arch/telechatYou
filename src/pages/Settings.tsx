@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router";
 import {
+  ArrowLeft,
   Bell,
   Check,
   Database,
@@ -30,6 +32,7 @@ import { ACCENTS } from "@/lib/accents";
 import { formatFileSize } from "@/lib/format";
 
 export default function Settings() {
+  const navigate = useNavigate();
   const { theme, accent, setTheme, setAccent } = useTheme();
   const utils = trpc.useUtils();
   const me = trpc.profile.me.useQuery();
@@ -63,8 +66,15 @@ export default function Settings() {
 
   return (
     <div className="relative h-full overflow-y-auto no-scrollbar pb-32">
-      <header className="relative z-10 px-5 pt-5 safe-top pb-4">
-        <h1 className="text-[24px] font-extrabold tcy-text">Настройки</h1>
+      <header className="relative z-10 flex items-center gap-3 px-5 pt-5 safe-top pb-4">
+        <button
+          onClick={() => navigate("/profile")}
+          className="tcy-press flex h-10 w-10 items-center justify-center rounded-full tcy-card border tcy-line tcy-dim"
+          aria-label="Назад в профиль"
+        >
+          <ArrowLeft size={19} />
+        </button>
+        <h1 className="text-[22px] font-extrabold tcy-text">Настройки</h1>
       </header>
 
       {/* account card */}
@@ -237,27 +247,27 @@ export default function Settings() {
       <SettingsGroup title="О приложении">
         <SettingsRow
           icon={<Info size={17} />}
-          title="О TeleChatYou"
+          title="О TeleChat"
           subtitle="Версия 1.0.0"
           onClick={() => setAboutOpen(true)}
         />
       </SettingsGroup>
 
       <p className="text-center text-[11px] tcy-faint pt-2">
-        TeleChatYou · сделано с любовью к общению
+        TeleChat · Мессенджер для общения и сообществ
       </p>
 
       <PasswordSheet open={passwordOpen} onClose={() => setPasswordOpen(false)} />
 
       {/* about */}
-      <BottomSheet open={aboutOpen} onClose={() => setAboutOpen(false)} title="О TeleChatYou">
+      <BottomSheet open={aboutOpen} onClose={() => setAboutOpen(false)} title="О TeleChat">
         <div className="px-6 text-center space-y-3 pb-4">
           <div className="flex justify-center">
             <span className="w-16 h-16 rounded-[22px] tcy-gradient-accent flex items-center justify-center text-[26px] font-black" style={{ color: "var(--tcy-on-accent)" }}>
               T
             </span>
           </div>
-          <p className="text-[14px] font-bold tcy-text">TeleChatYou 1.0.0</p>
+          <p className="text-[14px] font-bold tcy-text">TeleChat 1.0.0</p>
           <p className="text-[13px] tcy-dim leading-relaxed">
             Современный мессенджер с голосовыми сообщениями, группами, темами и живыми
             анимациями. Самостоятельный продукт — спроектирован и собран с нуля.

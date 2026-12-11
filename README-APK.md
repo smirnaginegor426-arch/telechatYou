@@ -1,4 +1,4 @@
-# TeleChatYou для Android — сборка APK через GitHub Actions
+# TeleChat для Android — сборка APK через GitHub Actions
 
 Это Android WebView-оболочка для опубликованной веб-версии:
 
@@ -32,16 +32,16 @@ https://telechatyou-1.onrender.com/
    git push origin main
    ```
 
-6. На GitHub откройте репозиторий `telechatYou` → вкладку **Actions** → workflow **Build TeleChatYou Android APK**.
+6. На GitHub откройте репозиторий `telechatYou` → вкладку **Actions** → workflow **Build TeleChat Android APK**.
 7. Откройте самый свежий запуск. Дождитесь зелёной галочки **Success**.
-8. Внизу страницы запуска, в разделе **Artifacts**, скачайте **TeleChatYou-APK** и распакуйте скачанный ZIP. Внутри находится `app-debug.apk`.
+8. Внизу страницы запуска, в разделе **Artifacts**, скачайте **TeleChat-APK** и распакуйте скачанный ZIP. Внутри находится `app-debug.apk`.
 9. Передайте `app-debug.apk` на Android-телефон, откройте его и подтвердите установку из этого источника, если Android спросит.
 
 Workflow запускается автоматически при изменениях в `android/` или файле workflow. Его также можно запустить вручную из вкладки Actions через **Run workflow**.
 
 ## Что умеет оболочка
 
-- открывает опубликованный TeleChatYou в WebView;
+- открывает опубликованный TeleChat в WebView;
 - сохраняет cookies авторизации между запусками;
 - поддерживает выбор файлов для прикрепления;
 - запрашивает разрешение на микрофон только для домена TeleChatYou;

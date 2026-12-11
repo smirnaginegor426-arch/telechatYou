@@ -68,9 +68,10 @@ export default function ChatInfo() {
 
   const data = info.data;
   const chat = data?.chat;
-  const isGroup = chat?.type === "group";
+  const isChannel = chat?.type === "channel";
+  const isGroup = chat?.type === "group" || isChannel;
   const peer = data?.peer;
-  const name = isGroup ? chat?.title ?? "Группа" : peer?.displayName ?? "…";
+  const name = isGroup ? chat?.title ?? (isChannel ? "Канал" : "Группа") : peer?.displayName ?? "…";
   const myRole = data?.me.role;
   const canEdit = isGroup && (myRole === "owner" || myRole === "admin");
 
@@ -169,10 +170,18 @@ export default function ChatInfo() {
         </motion.div>
         <h1 className="mt-4 text-[20px] font-extrabold tcy-text text-center">{name}</h1>
         <p className="mt-1 text-[12.5px] tcy-faint font-semibold">
-          {isGroup
-            ? `${data.members.length} участников`
-            : `@${peer?.username} · ${isOnline(peer?.lastSeenAt) ? "в сети" : "не в сети"}`}
+          {isChannel
+            ? `${data.members.length} подписчиков · ${chat?.isPublic ? "открытый канал" : "приватный канал"}`
+            : isGroup
+              ? `${data.members.length} участников`
+              : `@${peer?.username} · ${isOnline(peer?.lastSeenAt) ? "в сети" : "не в сети"}`}
         </p>
+        {isChannel && chat?.username && (
+          <p className="mt-1 text-[12px] font-semibold tcy-accent">@{chat.username}</p>
+        )}
+        {isChannel && chat?.description && (
+          <p className="mt-2.5 max-w-[300px] text-center text-[13px] leading-relaxed tcy-dim">{chat.description}</p>
+        )}
         {!isGroup && peer?.bio && (
           <p className="mt-2.5 text-center text-[13px] tcy-dim max-w-[280px]">{peer.bio}</p>
         )}
@@ -214,7 +223,7 @@ export default function ChatInfo() {
         <div className="mt-6">
           <div className="px-5 pb-2 flex items-center justify-between">
             <h4 className="text-[12px] font-bold uppercase tracking-[0.08em] tcy-faint">
-              Участники
+              {isChannel ? "Подписчики" : "Участники"}
             </h4>
             {canEdit && (
               <button
@@ -297,7 +306,7 @@ export default function ChatInfo() {
         <button
           onClick={() => {
             if (isGroup) {
-              if (confirm("Покинуть группу?")) remove.mutate({ chatId, leave: true });
+              if (confirm(isChannel ? "Отписаться от канала?" : "Покинуть группу?")) remove.mutate({ chatId, leave: true });
             } else if (confirm("Удалить чат из списка?")) {
               remove.mutate({ chatId, leave: false });
             }
@@ -306,13 +315,13 @@ export default function ChatInfo() {
         >
           {isGroup ? <LogOut size={17} className="tcy-danger" /> : <Trash2 size={17} className="tcy-danger" />}
           <span className="text-[14px] font-semibold tcy-danger">
-            {isGroup ? "Покинуть группу" : "Удалить чат"}
+            {isChannel ? "Отписаться от канала" : isGroup ? "Покинуть группу" : "Удалить чат"}
           </span>
         </button>
       </div>
 
       {/* add members */}
-      <BottomSheet open={addOpen} onClose={() => setAddOpen(false)} title="Добавить участников">
+      <BottomSheet open={addOpen} onClose={() => setAddOpen(false)} title={isChannel ? "Добавить подписчиков" : "Добавить участников"}>
         <div className="px-2">
           {addable.length === 0 && (
             <p className="text-center tcy-dim text-[13.5px] py-6">Больше некого добавить</p>
@@ -335,7 +344,7 @@ export default function ChatInfo() {
       </BottomSheet>
 
       {/* edit group */}
-      <BottomSheet open={editOpen} onClose={() => setEditOpen(false)} title="Название группы">
+      <BottomSheet open={editOpen} onClose={() => setEditOpen(false)} title={isChannel ? "Название канала" : "Название группы"}>
         <div className="px-5 space-y-4">
           <TcInput value={title} onChange={(e) => setTitle(e.target.value)} maxLength={96} />
           <TcButton

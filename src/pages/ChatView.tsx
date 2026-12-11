@@ -188,18 +188,22 @@ export default function ChatView() {
 
   const chat = info.data?.chat;
   const peer = info.data?.peer;
-  const isGroup = chat?.type === "group";
-  const title = isGroup ? chat?.title ?? "Группа" : peer?.displayName ?? "…";
+  const isChannel = chat?.type === "channel";
+  const isGroup = chat?.type === "group" || isChannel;
+  const canPost = !!chat && (!isChannel || info.data?.me.role === "owner" || info.data?.me.role === "admin");
+  const title = isGroup ? chat?.title ?? (isChannel ? "Канал" : "Группа") : peer?.displayName ?? "…";
   const peerMember = info.data?.members.find((m) => m.userId !== myId);
   const peerLastReadId = !isGroup ? peerMember?.lastReadMessageId ?? 0 : 0;
   const online = !isGroup && isOnline(peer?.lastSeenAt);
-  const status = isGroup
-    ? `${info.data?.members.length ?? 0} участн.`
-    : online
-      ? "в сети"
-      : peer
-        ? formatLastSeen(peer.lastSeenAt)
-        : "";
+  const status = isChannel
+    ? `${info.data?.members.length ?? 0} подписчиков`
+    : isGroup
+      ? `${info.data?.members.length ?? 0} участников`
+      : online
+        ? "в сети"
+        : peer
+          ? formatLastSeen(peer.lastSeenAt)
+          : "";
 
   const chatItems: ChatListItem[] = useMemo(() => {
     const all = utils.chats.list.getData() ?? [];
@@ -352,14 +356,20 @@ export default function ChatView() {
           </motion.div>
         )}
       </AnimatePresence>
-      <Composer
-        onSendText={sendText}
-        onSendVoice={(blob) => void sendAttachment(blob, "voice")}
-        onAttachImage={(f) => void sendAttachment(f, "image")}
-        onAttachFile={(f) => void sendAttachment(f, "file")}
-        sending={send.isPending || upload.isPending}
-        enterToSend
-      />
+      {canPost ? (
+        <Composer
+          onSendText={sendText}
+          onSendVoice={(blob) => void sendAttachment(blob, "voice")}
+          onAttachImage={(f) => void sendAttachment(f, "image")}
+          onAttachFile={(f) => void sendAttachment(f, "file")}
+          sending={send.isPending || upload.isPending}
+          enterToSend
+        />
+      ) : (
+        <div className="safe-bottom border-t tcy-line tcy-header-blur px-5 py-4 text-center">
+          <div className="text-[13px] font-semibold tcy-dim">Публиковать сообщения могут только администраторы канала.</div>
+        </div>
+      )}
 
       {/* message actions sheet */}
       <BottomSheet open={!!actionMsg} onClose={() => setActionMsg(null)}>

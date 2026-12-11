@@ -1,6 +1,6 @@
 export function Logo({ size = 40 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-label="TeleChatYou">
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-label="TeleChat">
       <defs>
         <linearGradient id="tcy-lg" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
           <stop stopColor="var(--tcy-accent)" />
@@ -29,7 +29,7 @@ export function Logo({ size = 40 }: { size?: number }) {
 export function Wordmark() {
   return (
     <span className="font-extrabold tracking-tight text-[20px] tcy-text select-none">
-      TeleChat<span className="tcy-accent">You</span>
+      TeleChat
     </span>
   );
 }
